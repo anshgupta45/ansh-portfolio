@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Visitor Logins — Admin</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
+  <style>
+    :root {
+      --blue: #1d5fe0;
+      --blue2: #164bb5;
+      --ink: #0f1c33;
+      --mute: #4b5a73;
+      --soft: #eef4fd;
+      --tint: #e3ecfb;
+      --line: #d8e1ee;
+      --edge: #c5d1e2;
+      --bg: #f6f9fe;
+      --ok: #0b7a6f;
+      --ok-bg: #dff5f1;
+      --warn: #9a3412;
+      --warn-bg: #ffedd5;
+      --err: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 15px/1.55 Manrope, system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      min-height: 100vh;
+    }
+    .wrap {
+      width: min(1040px, 100% - 32px);
+      margin-inline: auto;
+      padding: 28px 0 60px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 2px 0 0;
+      color: var(--mute);
+      font-size: 14px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: 10px;
+      border: 1px solid var(--blue);
+      background: var(--blue);
+      color: #fff;
+      font: 600 14px Manrope, sans-serif;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--blue2); }
+    .btn.alt {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--edge);
+    }
+    .btn.alt:hover { border-color: var(--blue); color: var(--blue); }
+    .btn.active {
+      background: var(--tint);
+      border-color: var(--blue);
+      color: var(--blue2);
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 28, 51, 0.05);
+    }
+    .login-box {
+      max-width: 400px;
+      margin: 80px auto;
+      padding: 28px;
+    }
+    .login-box h2 { margin: 0 0 6px; font-size: 22px; }
+    .login-box p { margin: 0 0 18px; color: var(--mute); font-size: 14px; }
+    label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+    input[type=password], input[type=search] {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--edge);
+      font: 15px Manrope, sans-serif;
+      color: var(--ink);
+      background: #fff;
+    }
+    input:focus { outline: 3px solid rgba(29, 95, 224, 0.25); border-color: var(--blue); }
+    .login-box .btn { width: 100%; margin-top: 14px; }
+    .err { color: var(--err); font-size: 14px; font-weight: 600; margin: 10px 0 0; min-height: 20px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat { padding: 18px 20px; }
+    .stat span { display: block; font-size: 13px; font-weight: 600; color: var(--mute); }
+    .stat b { display: block; font-size: 28px; margin-top: 4px; letter-spacing: -0.02em; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .toolbar input[type=search] { flex: 1 1 220px; max-width: 340px; }
+    .list { divide-y: 1px solid var(--line); }
+    .row { border-bottom: 1px solid var(--line); }
+    .row:last-child { border-bottom: 0; }
+    .row-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) auto minmax(0, 1.2fr) minmax(0, 1.2fr) auto;
+      gap: 12px 16px;
+      align-items: center;
+      padding: 14px 18px;
+      cursor: pointer;
+    }
+    .row-head:hover { background: var(--soft); }
+    .email {
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--tint);
+      color: var(--blue2);
+      white-space: nowrap;
+    }
+    .badge.repeat {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+    .meta {
+      font-size: 13px;
+      color: var(--mute);
+    }
+    .meta strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .chev {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+      white-space: nowrap;
+    }
+    .history {
+      display: none;
+      background: #f9fbff;
+      border-top: 1px solid var(--line);
+      padding: 12px 18px 16px;
+    }
+    .row.open .history { display: block; }
+    .history h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--mute);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .times {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 6px;
+    }
+    .times li {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .times .tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mute);
+      background: var(--soft);
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+    .empty {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--mute);
+    }
+    .hidden { display: none !important; }
+    @media (max-width: 760px) {
+      .stats { grid-template-columns: 1fr; }
+      .row-head { grid-template-columns: minmax(0, 1fr) auto; }
+      .meta { grid-column: 1 / -1; }
+      .chev { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section id="loginView" class="card login-box hidden">
+      <h2>Admin Login</h2>
+      <p>Portfolio visitors aur unke login timestamps dekhne ke liye password daalo.</p>
+      <form id="adminLoginForm">
+        <label for="pw">Admin Password</label>
+        <input id="pw" type="password" autocomplete="current-password" required>
+        <p class="err" id="loginErr" role="alert"></p>
+        <button class="btn" type="submit">Open Dashboard</button>
+      </form>
+    </section>
+
+    <section id="dashView" class="hidden">
+      <header>
+        <div>
+          <h1>Visitor Logins</h1>
+          <p>Har email sirf ek baar store hoti hai (no duplicates). Repeat logins ke saare timestamps row khol kar dikhenge.</p>
+        </div>
+        <div class="actions">
+          <a class="btn alt" href="/">View Site</a>
+          <a class="btn alt" href="/api/admin/export.csv">Export CSV</a>
+          <button class="btn alt" id="refreshBtn" type="button">Refresh</button>
+          <button class="btn" id="logoutBtn" type="button">Logout</button>
+        </div>
+      </header>
+
+      <div class="stats">
+        <div class="card stat"><span>Unique Emails</span><b id="sUnique">0</b></div>
+        <div class="card stat"><span>Total Logins</span><b id="sTotal">0</b></div>
+        <div class="card stat"><span>Repeat Visitors (2+)</span><b id="sRepeat">0</b></div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <input id="searchBox" type="search" placeholder="Email search karo...">
+          <button class="btn alt" id="repeatOnlyBtn" type="button" aria-pressed="false">Repeat only (2+)</button>
+        </div>
+        <div id="visitorList" class="list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const loginView = document.getElementById('loginView');
+    const dashView = document.getElementById('dashView');
+    const loginForm = document.getElementById('adminLoginForm');
+    const loginErr = document.getElementById('loginErr');
+    const visitorList = document.getElementById('visitorList');
+    const searchBox = document.getElementById('searchBox');
+    const repeatOnlyBtn = document.getElementById('repeatOnlyBtn');
+
+    let allVisitors = [];
+    let repeatOnly = false;
+
+    const fmt = new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'medium',
+    });
+
+    function formatTime(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? iso : fmt.format(d);
+    }
+
+    function showLogin() {
+      dashView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      document.getElementById('pw').focus();
+    }
+
+    function showDash() {
+      loginView.classList.add('hidden');
+      dashView.classList.remove('hidden');
+    }
+
+    function render() {
+      const q = searchBox.value.trim().toLowerCase();
+      const filtered = allVisitors.filter(v => {
+        if (repeatOnly && v.login_count < 2) return false;
+        if (q && !v.email.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      visitorList.textContent = '';
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = allVisitors.length
+          ? 'Is filter se koi email match nahi hui.'
+          : 'Abhi tak koi login record nahi hai.';
+        visitorList.append(empty);
+        return;
+      }
+
+      for (const v of filtered) {
+        const row = document.createElement('div');
+        row.className = 'row' + (v.login_count >= 2 ? ' open' : '');
+
+        const head = document.createElement('div');
+        head.className = 'row-head';
+        head.tabIndex = 0;
+        head.setAttribute('role', 'button');
+        head.setAttribute('aria-expanded', v.login_count >= 2 ? 'true' : 'false');
+
+        const emailEl = document.createElement('div');
+        emailEl.className = 'email';
+        emailEl.textContent = v.email;
+
+        const badge = document.createElement('span');
+        badge.className = 'badge' + (v.login_count >= 2 ? ' repeat' : '');
+        badge.textContent = v.login_count >= 2 ? `${v.login_count} logins (repeat)` : '1 login';
+
+        const firstEl = document.createElement('div');
+        firstEl.className = 'meta';
+        const firstLabel = document.createElement('strong');
+        firstLabel.textContent = 'First Login';
+        firstEl.append(firstLabel, formatTime(v.first_login_at));
+
+        const lastEl = document.createElement('div');
+        lastEl.className = 'meta';
+        const lastLabel = document.createElement('strong');
+        lastLabel.textContent = 'Last Login';
+        lastEl.append(lastLabel, formatTime(v.last_login_at));
+
+        const chev = document.createElement('span');
+        chev.className = 'chev';
+        chev.textContent = row.classList.contains('open') ? 'Hide times' : 'Show times';
+
+        head.append(emailEl, badge, firstEl, lastEl, chev);
+
+        const toggle = () => {
+          const isOpen = row.classList.toggle('open');
+          head.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          chev.textContent = isOpen ? 'Hide times' : 'Show times';
+        };
+        head.addEventListener('click', toggle);
+        head.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggle();
+          }
+        });
+
+        const hist = document.createElement('div');
+        hist.className = 'history';
+        const h4 = document.createElement('h4');
+        h4.textContent = `Login timestamps (${v.login_times.length})`;
+        const ul = document.createElement('ul');
+        ul.className = 'times';
+
+        v.login_times.forEach((ev, idx) => {
+          const li = document.createElement('li');
+          const left = document.createElement('span');
+          const num = v.login_times.length - idx;
+          left.textContent = `#${num} — ${formatTime(ev.logged_in_at)}`;
+          const right = document.createElement('span');
+          right.className = 'tag';
+          const parts = [];
+          if (ev.view_mode) parts.push(ev.view_mode);
+          if (ev.color_theme) parts.push(ev.color_theme);
+          right.textContent = parts.length ? parts.join(' · ') : 'visit';
+          li.append(left, right);
+          ul.append(li);
+        });
+
+        hist.append(h4, ul);
+        row.append(head, hist);
+        visitorList.append(row);
+      }
+    }
+
+    async function loadData() {
+      const res = await fetch('/api/admin/visitors', { cache: 'no-store' });
+      if (res.status === 401) {
+        showLogin();
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok || !data.ok) return;
+      document.getElementById('sUnique').textContent = data.summary.unique_emails;
+      document.getElementById('sTotal').textContent = data.summary.total_logins;
+      document.getElementById('sRepeat').textContent = data.summary.repeat_visitors;
+      allVisitors = data.visitors || [];
+      showDash();
+      render();
+    }
+
+    loginForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      loginErr.textContent = '';
+      const pw = document.getElementById('pw').value;
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pw }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        loginErr.textContent = data.error || 'Login failed.';
+        return;
+      }
+      document.getElementById('pw').value = '';
+      await loadData();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await fetch('/api/admin/logout', { method: 'POST' });
+      allVisitors = [];
+      showLogin();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', loadData);
+    searchBox.addEventListener('input', render);
+    repeatOnlyBtn.addEventListener('click', () => {
+      repeatOnly = !repeatOnly;
+      repeatOnlyBtn.classList.toggle('active', repeatOnly);
+      repeatOnlyBtn.setAttribute('aria-pressed', repeatOnly ? 'true' : 'false');
+      render();
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
