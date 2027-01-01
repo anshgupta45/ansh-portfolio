@@ -1,6 +1,8 @@
 # Ansh Gupta - portfolio
 
-Portfolio website with a lightweight **Python + SQLite** login tracker (`server.py`).
+**Live Website:** https://anshgupta2004.pythonanywhere.com/
+
+Portfolio website with a lightweight **Python + SQLite** login tracker (`server.py` / `wsgi.py`).
 No external packages are required — it uses only Python's standard library.
 
 ## Run locally
